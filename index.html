@@ -179,6 +179,29 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
 </div>
 </section>
 
+<section class="view pad" id="v-pistes" hidden>
+<style>
+.mapimg{display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--warm);min-height:180px}
+.mapimg img{display:block;width:100%;height:auto}
+#mapOff{padding:18px;color:var(--mute)}
+.maps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.maps a{display:block;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;min-height:44px}
+.maps a span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+</style>
+<div class="in">
+  <h2>Plan des pistes</h2>
+  <p class="lead">Les plans officiels de la station, affichés depuis avoriaz.com. Touchez le plan pour l'ouvrir en grand et zoomer.</p>
+  <a class="mapimg" href="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/PLAN_PISTE_AVORIAZ_DIGITAL-scaled.jpg"><img id="mapImg" src="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/PLAN_PISTE_AVORIAZ_DIGITAL-scaled.jpg" alt="Plan des pistes du domaine d'Avoriaz" loading="lazy"><p id="mapOff" hidden>Le plan s'affichera dès que le téléphone aura du réseau.</p></a>
+  <ul class="maps">
+    <li><a href="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/Plan-Avoriaz-Portes-du-soleil-V2.pdf">Avoriaz et Portes du Soleil<span>Plan en haute définition (PDF)</span></a></li>
+    <li><a href="https://backoffice.avoriaz.com/wp-content/uploads/2024/02/Les_Portes-du-Soleil-HIVER-2026-2027-BAT4.pdf">Portes du Soleil, hiver 2026-2027<span>Tout le domaine franco-suisse (PDF)</span></a></li>
+    <li><a href="https://explore.avoriaz.com/fr/domaine-skiable">Carte 3D interactive<span>Pour repérer un itinéraire la veille</span></a></li>
+    <li><a href="https://en.portesdusoleil.com/in-winter/slope-and-lift-openings/avoriaz-1800-ski-lifts/">Pistes et remontées ouvertes aujourd'hui<span>État en direct, site des Portes du Soleil</span></a></li>
+  </ul>
+  <p class="fine">Sans réseau, le plan d'Avoriaz reste visible ici s'il a été affiché une fois. Pour les PDF, enregistrez-les sur le téléphone avant de monter : Partager puis « Enregistrer dans Fichiers » sur iPhone, ou Télécharger sur Android.</p>
+</div>
+</section>
+
 <section class="view pad" id="v-carnet" hidden>
 <style>
 #note{display:flex;gap:8px;margin:8px 0 18px}
@@ -285,7 +308,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
     <details>
       <summary>Données de l'appli</summary>
       <p class="fine">Plan, carnet, groupe et coches restent sur ce téléphone, sans compte ni serveur. Désinstaller l'appli les efface.</p>
-      <p class="fine">Version 7 du 20 décembre. Les mises à jour arrivent à l'ouverture de l'appli.</p>
+      <p class="fine">Version 8 du 20 décembre. Les mises à jour arrivent à l'ouverture de l'appli.</p>
       <div class="acts"><button type="button" id="shBackup">Envoyer une sauvegarde</button></div>
       <textarea class="copyBox" id="copyBackup" readonly hidden aria-label="Sauvegarde"></textarea>
     </details>
@@ -297,13 +320,14 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 
 <nav class="tabs" aria-label="Sections">
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .tabs button{border:0;border-radius:0;background:none;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;min-height:60px;color:var(--mute);padding:6px 0}
 .tabs button[aria-current=page]{color:var(--tab)}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <button type="button" data-v="meteo"><svg viewBox="0 0 24 24"><path d="M2 20 9 8l4 6 3-4 6 10Z"/><circle cx="17" cy="5" r="2"/></svg>Météo</button>
 <button type="button" data-v="plan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M8 11h8M8 15h5"/></svg>Plan</button>
+<button type="button" data-v="pistes"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg>Pistes</button>
 <button type="button" data-v="carnet"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Carnet</button>
 <button type="button" data-v="groupe"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>Groupe</button>
 <button type="button" data-v="matin"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Matin</button>
@@ -463,7 +487,7 @@ function show(v){
   view=v;LS.set('avz-view',v);
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
-  $('days').hidden=v==='groupe';
+  $('days').hidden=v==='groupe'||v==='pistes';
   window.scrollTo(0,0);
   FX.sync();
 }
@@ -643,6 +667,10 @@ const FX=(()=>{
   a.addEventListener('playing',()=>{if(saved)return;saved=true;try{fetch('hymne.mp3').then(r=>r.ok?caches.open('avz-media').then(c=>c.put('hymne.mp3',r)):null).catch(()=>{})}catch(e){}});
   $('hymnTxt').addEventListener('click',e=>{const bar=e.currentTarget.querySelector('.hbar').getBoundingClientRect();if(a.duration)a.currentTime=Math.max(0,Math.min(1,(e.clientX-bar.left)/bar.width))*a.duration});
 }
+
+/* ---------- plan des pistes ---------- */
+$('mapImg').addEventListener('error',()=>{$('mapImg').hidden=true;$('mapOff').hidden=false});
+addEventListener('online',()=>{if($('mapImg').hidden){$('mapImg').hidden=false;$('mapOff').hidden=true;$('mapImg').src=$('mapImg').src}});
 
 /* ---------- démarrage ---------- */
 renderDays();show(view);setDay(cur,false);renderTribu();installCard();wxStatus();

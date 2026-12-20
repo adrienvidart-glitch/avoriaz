@@ -1,5 +1,5 @@
 // Garde l'appli disponible sans réseau. Changer V à chaque nouvelle version des fichiers.
-const V = 'avoriaz-v7';
+const V = 'avoriaz-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -26,7 +26,9 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('.mp3')) return;
   const ours = url.origin === self.location.origin;
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (!ours && !fonts) return;
+  // Plan des pistes officiel : gardé sur le téléphone après le premier affichage.
+  const map = url.hostname === 'backoffice.avoriaz.com' && /\.(jpe?g|png|webp)$/i.test(url.pathname);
+  if (!ours && !fonts && !map) return;
 
   // La page elle-même : le réseau d'abord (pour voir tout de suite les mises à jour),
   // la copie gardée si le réseau ne répond pas en 4 secondes.
@@ -45,7 +47,7 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Icônes, manifeste, polices : la copie gardée, sinon le réseau.
+  // Icônes, manifeste, polices, plan : la copie gardée, sinon le réseau.
   e.respondWith(caches.open(V).then(async cache => {
     const hit = await cache.match(req, { ignoreSearch: ours });
     if (hit) return hit;
