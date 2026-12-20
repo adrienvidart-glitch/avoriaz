@@ -285,6 +285,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
     <details>
       <summary>Données de l'appli</summary>
       <p class="fine">Plan, carnet, groupe et coches restent sur ce téléphone, sans compte ni serveur. Désinstaller l'appli les efface.</p>
+      <p class="fine">Version 7 du 20 décembre. Les mises à jour arrivent à l'ouverture de l'appli.</p>
       <div class="acts"><button type="button" id="shBackup">Envoyer une sauvegarde</button></div>
       <textarea class="copyBox" id="copyBackup" readonly hidden aria-label="Sauvegarde"></textarea>
     </details>
@@ -648,7 +649,11 @@ renderDays();show(view);setDay(cur,false);renderTribu();installCard();wxStatus()
 refresh(false);
 document.addEventListener('visibilitychange',()=>{FX.sync();if(document.visibilityState==='visible')refresh(false)});
 addEventListener('online',()=>refresh(false));
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  let had=!!navigator.serviceWorker.controller,done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}had=true});
+  navigator.serviceWorker.register('sw.js').then(reg=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+}
 }
 </script>
 </body>
