@@ -218,7 +218,6 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
   <div class="cnt"><span><b class="big" id="nA">0</b> sur 8 adultes</span><span><b class="big" id="nE">0</b> sur 9 enfants</span><span><b class="big" id="nC">0</b> en cours ESF</span></div>
   <div id="tribuList"></div>
   <p id="empty" hidden>Personne pour l'instant. Ajoutez les 17 membres du groupe, avec le niveau de chacun et les enfants inscrits en cours.</p>
-  <datalist id="niv"><option value="Débutant"><option value="Piou-Piou"><option value="Ourson"><option value="Flocon"><option value="1re étoile"><option value="2e étoile"><option value="3e étoile"><option value="Étoile de bronze"><option value="Étoile d'or"><option value="Confirmé"><option value="Expert"></datalist>
   <div class="acts">
     <button type="button" id="addA">Ajouter un adulte</button>
     <button type="button" id="addE">Ajouter un enfant</button>
@@ -308,6 +307,8 @@ const DAYS=[
  {d:'2027-01-01',wd:'ven.',dn:'1er janv.',j:6,x:'Jour de l’an'},
  {d:'2027-01-02',wd:'sam.',dn:'2 janv.',lab:'Départ'}];
 const CHK=['Casque','Masque ou lunettes','Gants ou moufles','Cache-cou','Crème solaire et stick lèvres','Forfait dans la poche','Goûter et eau','Numéro d’un parent dans la poche','Heure et lieu du cours ESF vérifiés'];
+const NIV=[['Enfants',['Piou-Piou','Blanchot','Sifflote','Garolou','Ourson','Flocon','1re étoile','2e étoile','3e étoile','Étoile de bronze','Étoile d’argent','Étoile d’or']],['Tests de performance',['Flèche','Chamois','Fusée']],['Ados et adultes',['Débutant','Classe 1','Classe 2','Classe 3','Classe 4']]];
+const NIV_OPTS='<option value="">Niveau ESF</option>'+NIV.map(([g,l])=>`<optgroup label="${g}">${l.map(n=>`<option value="${n}">${n}</option>`).join('')}</optgroup>`).join('');
 const PF=[['esf','Cours ESF'],['groupes','Qui skie avec qui'],['secteur','Secteur'],['rdv','RDV de midi'],['dej','Déjeuner'],['apres','Après-ski'],['diner','Dîner'],['notes','Notes']];
 const API='https://api.open-meteo.com/v1/forecast?latitude=46.19&longitude=6.77&timezone=Europe%2FParis&forecast_days=16&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&hourly=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,snowfall,weather_code,visibility,freezing_level_height&elevation=';
 const $=i=>document.getElementById(i);
@@ -484,7 +485,7 @@ async function share(txt,btn,boxId){
 }
 
 /* ---------- groupe ---------- */
-function rowHTML(id){const i=esc(id);return `<div class="row" data-id="${i}"><input id="n-${i}" type="text" aria-label="Prénom" placeholder="Prénom" data-k="nom" autocapitalize="words"><input id="v-${i}" type="text" list="niv" aria-label="Niveau" placeholder="Niveau" data-k="niveau"><select id="t-${i}" aria-label="Adulte ou enfant" data-k="type"><option value="adulte">Adulte</option><option value="enfant">Enfant</option></select><label class="esf"><input id="e-${i}" type="checkbox" data-k="esf">Cours ESF</label><button type="button" class="del">Retirer</button></div>`}
+function rowHTML(id){const i=esc(id);return `<div class="row" data-id="${i}"><input id="n-${i}" type="text" aria-label="Prénom" placeholder="Prénom" data-k="nom" autocapitalize="words"><select id="v-${i}" aria-label="Niveau ESF" data-k="niveau">${NIV_OPTS}</select><select id="t-${i}" aria-label="Adulte ou enfant" data-k="type"><option value="adulte">Adulte</option><option value="enfant">Enfant</option></select><label class="esf"><input id="e-${i}" type="checkbox" data-k="esf">Cours ESF</label><button type="button" class="del">Retirer</button></div>`}
 function people(){return Object.entries(ST.tribu).map(([id,p])=>Object.assign({id},p)).sort((a,b)=>(a.c||0)-(b.c||0))}
 function renderTribu(){
   const list=$('tribuList'),arr=people(),ids=new Set(arr.map(p=>p.id));
@@ -492,7 +493,7 @@ function renderTribu(){
   arr.forEach(p=>{
     let row=[...list.children].find(r=>r.dataset.id===p.id);
     if(!row){list.insertAdjacentHTML('beforeend',rowHTML(p.id));row=list.lastElementChild}
-    row.querySelectorAll('[data-k]').forEach(el=>{if(el===document.activeElement)return;const v=p[el.dataset.k];if(el.type==='checkbox')el.checked=v===true;else if(el.tagName==='SELECT')el.value=v==='enfant'?'enfant':'adulte';else el.value=typeof v==='string'?v:''});
+    row.querySelectorAll('[data-k]').forEach(el=>{if(el===document.activeElement)return;const v=p[el.dataset.k];if(el.type==='checkbox')el.checked=v===true;else if(el.dataset.k==='type')el.value=v==='enfant'?'enfant':'adulte';else if(el.dataset.k==='niveau'){const s=typeof v==='string'?v:'';if(s&&![...el.options].some(o=>o.value===s))el.add(new Option(s,s));el.value=s}else el.value=typeof v==='string'?v:''});
   });
   $('nA').textContent=arr.filter(p=>p.type!=='enfant').length;
   $('nE').textContent=arr.filter(p=>p.type==='enfant').length;

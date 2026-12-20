@@ -1,5 +1,5 @@
 // Garde l'appli disponible sans réseau. Changer V à chaque nouvelle version des fichiers.
-const V = 'avoriaz-v3';
+const V = 'avoriaz-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
