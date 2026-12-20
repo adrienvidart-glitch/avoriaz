@@ -59,7 +59,10 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
 <style>
 .hero{background:linear-gradient(var(--sky),var(--sky2))}
 .mtn{position:relative;height:clamp(250px,42vh,420px)}
-.mtn svg{position:absolute;inset:0;width:100%;height:100%}
+.mtn svg,.mtn canvas{position:absolute;inset:0;width:100%;height:100%}
+.mtn canvas{pointer-events:none}
+.tag{animation:pop .7s ease-out both}.tag.su{animation-delay:.18s}
+@keyframes pop{from{opacity:0;translate:0 12px}}
 .tag{position:absolute;text-align:center;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px 12px 8px;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap}
 .tag::after{content:"";position:absolute;bottom:-6px;width:13px;height:13px;background:var(--bg);transform:translateX(-50%) rotate(45deg)}
 .tag.st{transform:translate(-35%,calc(-100% - 16px))}.tag.st::after{left:35%}
@@ -88,6 +91,7 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <div class="hero">
   <div class="mtn" aria-label="Profil de la montagne avec les températures du jour">
+    <canvas id="fxB" aria-hidden="true"></canvas>
     <svg viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
       <path fill="var(--m1)" d="M0 420V175L90 128 200 166 300 98 420 146 520 88 610 126 700 80 820 116 920 70 1000 104V420Z"/>
       <path fill="var(--m2)" d="M0 420V258L120 200 230 236 340 172 470 214 560 164 640 196 760 136 880 186 1000 160V420Z"/>
@@ -96,6 +100,7 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
       <g fill="var(--wood)"><path d="M226 268V254l9-8 9 8v14z"/><path d="M248 268V246l11-10 11 10v22z"/><path d="M274 268V256l8-7 8 7v12z"/><path d="M294 268V250l10-9 10 9v18z"/></g>
       <line id="isoLine" x1="0" x2="1000" y1="300" y2="300" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="10 8" vector-effect="non-scaling-stroke" visibility="hidden"/>
     </svg>
+    <canvas id="fxF" aria-hidden="true"></canvas>
     <div class="tag st" style="left:27%;top:63.1%"><em>Station · 1 800 m</em><span class="big" id="stT">—</span><small id="stS">en attente</small></div>
     <div class="tag su" style="left:69%;top:35.9%"><em>Hauts-Forts · 2 466 m</em><span class="big" id="suT">—</span><small id="suS">en attente</small></div>
     <span id="isoL" hidden></span>
@@ -381,15 +386,16 @@ function renderBrief(){
   if(!b){
     ['stT','suT','fNeige','fIso','fCiel','fSol'].forEach(i=>$(i).textContent='—');
     ['stS','suS'].forEach(i=>$(i).textContent='en attente');
-    il.setAttribute('visibility','hidden');iL.hidden=true;$('flags').innerHTML='';
+    il.setAttribute('visibility','hidden');iL.hidden=true;$('flags').innerHTML='';FX.set('flurry');
     if(!W){$('vTitle').textContent='Prévisions en chargement';$('vSum').textContent='Il faut une connexion pour la première mise à jour. Ensuite, les dernières prévisions restent consultables sans réseau.'}
     else{const from=ymd(new Date(pd(cur).getTime()-15*864e5));$('vTitle').textContent='Pas encore de prévision';$('vSum').textContent=lead(cur)>0?`Les prévisions couvrent 16 jours : celles de ce jour arriveront à partir du ${pd(from).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}.`:'Ce jour n’est plus dans les prévisions.'}
     return;
   }
   $('stT').textContent=temps(b.station);$('stS').textContent=sideTxt(b.station);
   $('suT').textContent=temps(b.sommet);$('suS').textContent=sideTxt(b.sommet);
-  if(num(b.iso)){const a=Math.max(950,Math.min(b.iso,2780)),y=Y(a);il.setAttribute('y1',y);il.setAttribute('y2',y);il.setAttribute('visibility','visible');iL.hidden=false;iL.style.top=(y/420*100)+'%';iL.textContent='Isotherme 0 °C · '+(b.iso>2780?'au-dessus des sommets':(Math.round(b.iso/50)*50).toLocaleString('fr-FR')+' m')}
+  if(num(b.iso)){const a=Math.max(950,Math.min(b.iso,2780)),y=Y(a);il.setAttribute('y1',y);il.setAttribute('y2',y);il.setAttribute('visibility','visible');iL.hidden=false;iL.style.top=(y/420*100)+'%';iL.textContent='0 °C '+(b.iso>2780?'au-dessus des sommets':'à '+(Math.round(b.iso/50)*50).toLocaleString('fr-FR')+' m')}
   else{il.setAttribute('visibility','hidden');iL.hidden=true}
+  FX.set(b.ciel==='neige'?'snow':b.ciel==='pluie'||b.ciel==='orage'?'rain':b.jourBlanc||b.ciel==='jour blanc'?'fog':b.ciel==='grand beau'?'sun':b.ciel==='couvert'?'cloud':'partly');
   const v=verdict(b);
   $('vTitle').textContent=v.title;
   $('vSum').textContent=leadTxt(b.lead);
@@ -444,6 +450,7 @@ function show(v){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
   $('days').hidden=v==='groupe';
   window.scrollTo(0,0);
+  FX.sync();
 }
 
 /* ---------- plan, carnet ---------- */
@@ -550,10 +557,65 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;install
 $('instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true});
 $('instNo').addEventListener('click',()=>{LS.set('avz-noinst',true);$('install').hidden=true});
 
+/* ---------- animation du ciel ---------- */
+const FX=(()=>{
+  const wrap=document.querySelector('.mtn'),B=$('fxB'),F=$('fxF'),cb=B.getContext('2d'),cf=F.getContext('2d');
+  const still=matchMedia('(prefers-reduced-motion: reduce)'),dark=matchMedia('(prefers-color-scheme: dark)');
+  let w=0,h=0,kind='flurry',parts=[],clouds=[],raf=0,last=0;
+  const TAU=Math.PI*2;
+  function mk(any){const rain=kind==='rain',snow=kind==='snow';return {x:Math.random()*w,y:any?Math.random()*h:-8,r:rain?1:snow?1.1+Math.random()*2.6:0.9+Math.random()*1.8,vy:rain?420+Math.random()*220:snow?34+Math.random()*48:16+Math.random()*24,p:Math.random()*TAU}}
+  function seed(){
+    const k=Math.max(.6,Math.min(w*h/117000,2.5));
+    parts=Array.from({length:Math.round(({snow:150,flurry:40,rain:110}[kind]||0)*k)},()=>mk(true));
+    const nc={cloud:5,partly:2,snow:4,rain:4,flurry:2}[kind]||0;
+    clouds=Array.from({length:nc},()=>({x:Math.random()*w*1.2-w*.1,y:h*(.05+.17*Math.random()),s:(.6+Math.random()*.6)*Math.max(56,w*.12),v:5+Math.random()*10}));
+  }
+  function size(){
+    const d=Math.min(2,devicePixelRatio||1);w=wrap.clientWidth;h=wrap.clientHeight;if(!w||!h)return;
+    for(const c of [B,F]){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+    cb.setTransform(d,0,0,d,0,0);cf.setTransform(d,0,0,d,0,0);seed();draw(0,performance.now());
+  }
+  function cloud(c,x,y,s,col){c.fillStyle=col;c.beginPath();for(const [a,b,r] of [[0,0,.5],[.45,-.18,.42],[.9,0,.46],[.45,.14,.48],[1.25,.08,.34]]){c.moveTo(x+a*s+r*s,y+b*s);c.arc(x+a*s,y+b*s,r*s,0,TAU)}c.fill()}
+  function draw(dt,now){
+    const t=now/1000,dk=dark.matches;
+    cb.clearRect(0,0,w,h);cf.clearRect(0,0,w,h);
+    if(kind==='sun'||kind==='partly'){
+      const sx=w*.14,sy=h*.17,m=Math.min(w,h),R=m*.075;
+      const g=cb.createRadialGradient(sx,sy,R*.5,sx,sy,m*.32);g.addColorStop(0,dk?'rgba(255,236,170,.35)':'rgba(255,244,196,.75)');g.addColorStop(1,'rgba(255,244,196,0)');
+      cb.fillStyle=g;cb.fillRect(0,0,w,h);
+      cb.save();cb.translate(sx,sy);cb.rotate(t*.06);cb.strokeStyle=dk?'rgba(255,236,170,.35)':'rgba(255,250,225,.75)';cb.lineWidth=2;cb.lineCap='round';
+      for(let i=0;i<12;i++){cb.rotate(TAU/12);cb.beginPath();cb.moveTo(R*1.35,0);cb.lineTo(R*(1.75+.18*Math.sin(t*1.6+i)),0);cb.stroke()}
+      cb.restore();cb.fillStyle=dk?'#f3e3a8':'#fff6d2';cb.beginPath();cb.arc(sx,sy,R,0,TAU);cb.fill();
+    }
+    const grey=kind==='snow'||kind==='rain'||kind==='cloud';
+    const col=dk?(grey?'rgba(150,170,196,.42)':'rgba(170,190,215,.3)'):(grey?'rgba(236,242,249,.96)':'rgba(255,255,255,.92)');
+    for(const c of clouds){c.x+=c.v*dt;if(c.x>w+c.s*1.6)c.x=-c.s*1.8;cloud(cf,c.x,c.y,c.s,col)}
+    if(kind==='fog'){
+      for(let i=0;i<3;i++){const y=h*(.36+.17*i),r=Math.max(w*.28,140),sp=(t*(10+i*7))%(w+r*2);
+        for(let k=-1;k<4;k++){const x=k*(w/2.4)+sp-r;const g=cf.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,dk?'rgba(200,214,232,.4)':'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');cf.fillStyle=g;cf.fillRect(x-r,y-r*.45,r*2,r*.9)}}
+    }
+    if(kind==='rain'){
+      cf.strokeStyle=dk?'rgba(190,210,235,.5)':'rgba(70,110,170,.45)';cf.lineWidth=1.2;cf.beginPath();
+      for(const q of parts){q.y+=q.vy*dt;q.x-=40*dt;if(q.y>h+12||q.x<-12){Object.assign(q,mk(false));q.x=Math.random()*(w+40)}cf.moveTo(q.x,q.y);cf.lineTo(q.x-2.5,q.y+13)}
+      cf.stroke();
+    }else if(parts.length){
+      cf.fillStyle='rgba(255,255,255,.95)';cf.strokeStyle=dk?'rgba(0,0,0,0)':'rgba(90,130,185,.35)';cf.lineWidth=.6;cf.beginPath();
+      for(const q of parts){q.y+=q.vy*dt;q.x+=(Math.sin(t*.9+q.p)*14+4)*dt;if(q.y>h+6){Object.assign(q,mk(false))}if(q.x>w+6)q.x=-6;cf.moveTo(q.x+q.r,q.y);cf.arc(q.x,q.y,q.r,0,TAU)}
+      cf.fill();cf.stroke();
+    }
+  }
+  const running=()=>!document.hidden&&view==='meteo'&&!still.matches;
+  function loop(now){raf=0;const dt=Math.min(.05,(now-last)/1000)||0;last=now;draw(dt,now);if(running())raf=requestAnimationFrame(loop)}
+  function sync(){if(running()){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}else if(raf){cancelAnimationFrame(raf);raf=0}}
+  const ro=new ResizeObserver(size);ro.observe(wrap);
+  still.addEventListener('change',sync);dark.addEventListener('change',()=>draw(0,performance.now()));
+  return {set(k){if(k===kind)return;kind=k;if(w&&h){seed();draw(0,performance.now())}sync()},sync};
+})();
+
 /* ---------- démarrage ---------- */
 renderDays();show(view);setDay(cur,false);renderTribu();installCard();wxStatus();
 refresh(false);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh(false)});
+document.addEventListener('visibilitychange',()=>{FX.sync();if(document.visibilityState==='visible')refresh(false)});
 addEventListener('online',()=>refresh(false));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
