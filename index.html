@@ -568,7 +568,7 @@ const FX=(()=>{
     const k=Math.max(.6,Math.min(w*h/117000,2.5));
     parts=Array.from({length:Math.round(({snow:150,flurry:40,rain:110}[kind]||0)*k)},()=>mk(true));
     const nc={cloud:5,partly:2,snow:4,rain:4,flurry:2}[kind]||0;
-    clouds=Array.from({length:nc},()=>({x:Math.random()*w*1.2-w*.1,y:h*(.05+.17*Math.random()),s:(.6+Math.random()*.6)*Math.max(56,w*.12),v:5+Math.random()*10}));
+    clouds=Array.from({length:nc},()=>({x:Math.random()*w*1.2-w*.1,y:h*(.05+.17*Math.random()),s:(.6+Math.random()*.6)*Math.min(90,Math.max(56,w*.12)),v:5+Math.random()*10}));
   }
   function size(){
     const d=Math.min(2,devicePixelRatio||1);w=wrap.clientWidth;h=wrap.clientHeight;if(!w||!h)return;
