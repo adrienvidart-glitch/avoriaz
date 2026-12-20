@@ -227,11 +227,12 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
 </style>
 <div class="in">
   <h2>Le groupe</h2>
-  <div class="cnt"><span><b class="big" id="nA">0</b> sur 8 adultes</span><span><b class="big" id="nE">0</b> sur 9 enfants</span><span><b class="big" id="nC">0</b> en cours ESF</span></div>
+  <div class="cnt"><span><b class="big" id="nA">0</b> sur 8 adultes</span><span><b class="big" id="nE">0</b> sur 9 enfants et petits adultes</span><span><b class="big" id="nC">0</b> en cours ESF</span></div>
   <div id="tribuList"></div>
   <p id="empty" hidden>Personne pour l'instant. Ajoutez les 17 membres du groupe, avec le niveau de chacun et les enfants inscrits en cours.</p>
   <div class="acts">
     <button type="button" id="addA">Ajouter un adulte</button>
+    <button type="button" id="addP">Ajouter un petit adulte</button>
     <button type="button" id="addE">Ajouter un enfant</button>
     <button type="button" id="shGroupe">Partager la liste</button>
   </div>
@@ -497,7 +498,7 @@ async function share(txt,btn,boxId){
 }
 
 /* ---------- groupe ---------- */
-function rowHTML(id){const i=esc(id);return `<div class="row" data-id="${i}"><input id="n-${i}" type="text" aria-label="Prénom" placeholder="Prénom" data-k="nom" autocapitalize="words"><select id="v-${i}" aria-label="Niveau ESF" data-k="niveau">${NIV_OPTS}</select><select id="t-${i}" aria-label="Adulte ou enfant" data-k="type"><option value="adulte">Adulte</option><option value="enfant">Enfant</option></select><label class="esf"><input id="e-${i}" type="checkbox" data-k="esf">Cours ESF</label><button type="button" class="del">Retirer</button></div>`}
+function rowHTML(id){const i=esc(id);return `<div class="row" data-id="${i}"><input id="n-${i}" type="text" aria-label="Prénom" placeholder="Prénom" data-k="nom" autocapitalize="words"><select id="v-${i}" aria-label="Niveau ESF" data-k="niveau">${NIV_OPTS}</select><select id="t-${i}" aria-label="Adulte ou enfant" data-k="type"><option value="adulte">Adulte</option><option value="petit">Petit adulte</option><option value="enfant">Enfant</option></select><label class="esf"><input id="e-${i}" type="checkbox" data-k="esf">Cours ESF</label><button type="button" class="del">Retirer</button></div>`}
 function people(){return Object.entries(ST.tribu).map(([id,p])=>Object.assign({id},p)).sort((a,b)=>(a.c||0)-(b.c||0))}
 function renderTribu(){
   const list=$('tribuList'),arr=people(),ids=new Set(arr.map(p=>p.id));
@@ -505,17 +506,18 @@ function renderTribu(){
   arr.forEach(p=>{
     let row=[...list.children].find(r=>r.dataset.id===p.id);
     if(!row){list.insertAdjacentHTML('beforeend',rowHTML(p.id));row=list.lastElementChild}
-    row.querySelectorAll('[data-k]').forEach(el=>{if(el===document.activeElement)return;const v=p[el.dataset.k];if(el.type==='checkbox')el.checked=v===true;else if(el.dataset.k==='type')el.value=v==='enfant'?'enfant':'adulte';else if(el.dataset.k==='niveau'){const s=typeof v==='string'?v:'';if(s&&![...el.options].some(o=>o.value===s))el.add(new Option(s,s));el.value=s}else el.value=typeof v==='string'?v:''});
+    row.querySelectorAll('[data-k]').forEach(el=>{if(el===document.activeElement)return;const v=p[el.dataset.k];if(el.type==='checkbox')el.checked=v===true;else if(el.dataset.k==='type')el.value=v==='enfant'||v==='petit'?v:'adulte';else if(el.dataset.k==='niveau'){const s=typeof v==='string'?v:'';if(s&&![...el.options].some(o=>o.value===s))el.add(new Option(s,s));el.value=s}else el.value=typeof v==='string'?v:''});
   });
-  $('nA').textContent=arr.filter(p=>p.type!=='enfant').length;
-  $('nE').textContent=arr.filter(p=>p.type==='enfant').length;
+  $('nA').textContent=arr.filter(p=>p.type!=='enfant'&&p.type!=='petit').length;
+  $('nE').textContent=arr.filter(p=>p.type==='enfant'||p.type==='petit').length;
   $('nC').textContent=arr.filter(p=>p.esf===true).length;
   $('empty').hidden=arr.length>0;
 }
 function addPerson(type){const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);ST.tribu[id]={nom:'',niveau:'',type,esf:false,c:Date.now()};persist();renderTribu();const el=$('n-'+id);el&&el.focus()}
 function groupeText(){
   const arr=people(),line=p=>`${p.nom||'?'}${p.niveau?' ('+p.niveau+')':''}${p.esf?', cours ESF':''}`;
-  return ['Le groupe à Avoriaz','Adultes : '+arr.filter(p=>p.type!=='enfant').map(line).join(', '),'Enfants : '+arr.filter(p=>p.type==='enfant').map(line).join(', ')].join('\n');
+  const of=t=>arr.filter(p=>t==='adulte'?p.type!=='enfant'&&p.type!=='petit':p.type===t).map(line).join(', ');
+  return ['Le groupe à Avoriaz','Adultes : '+of('adulte'),'Petits adultes : '+of('petit'),'Enfants : '+of('enfant')].filter(l=>!/ : $/.test(l)).join('\n');
 }
 
 /* ---------- matin ---------- */
@@ -544,6 +546,7 @@ $('shGroupe').addEventListener('click',e=>share(groupeText(),e.currentTarget,'co
 $('shBackup').addEventListener('click',e=>share(JSON.stringify(ST),e.currentTarget,'copyBackup'));
 $('addA').addEventListener('click',()=>addPerson('adulte'));
 $('addE').addEventListener('click',()=>addPerson('enfant'));
+$('addP').addEventListener('click',()=>addPerson('petit'));
 $('tribuList').addEventListener('click',e=>{
   const b=e.target.closest('.del');if(!b)return;
   const id=b.closest('.row').dataset.id;
