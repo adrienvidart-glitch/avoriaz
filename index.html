@@ -88,6 +88,12 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
 #wxState{margin:12px 0 0;font-size:14px;color:var(--mute)}
 #wxErr{font-weight:600;color:var(--red);margin:8px 0 0}#wxErr:empty{display:none}
 #vTitle,#vDay{scroll-margin-top:140px}
+#hymn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--warm);margin:0 0 18px}
+#hymnBtn{width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--red);border-color:var(--red);color:#fff}
+#hymnBtn svg{width:22px;height:22px;fill:currentColor}
+#hymnTxt{cursor:pointer}#hymnTxt b{display:block;font-size:15px}#hymnTxt span{display:block;font-size:14px;color:var(--mute)}
+.hbar{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.hbar i{display:block;height:100%;width:0;background:var(--red)}
+#hymnTime{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 </style>
 <div class="hero">
   <div class="mtn" aria-label="Profil de la montagne avec les températures du jour">
@@ -107,6 +113,12 @@ button.go{background:var(--red);border-color:var(--red);color:#fff}
   </div>
 </div>
 <div class="pad"><div class="in">
+  <div id="hymn">
+    <button type="button" id="hymnBtn" aria-label="Écouter l'hymne de la semaine"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="hymnIco" d="M8 5v14l11-7z"/></svg></button>
+    <div id="hymnTxt"><b>Hymne de la semaine</b><span>Encore un hiver ensemble</span><div class="hbar"><i id="hymnBar"></i></div></div>
+    <span id="hymnTime">5:14</span>
+    <audio id="hymnAud" preload="none" src="hymne.mp3"></audio>
+  </div>
   <div id="install" hidden>
     <b>Installer l'appli sur ce téléphone</b>
     <p id="instTxt"></p>
@@ -612,6 +624,21 @@ const FX=(()=>{
   still.addEventListener('change',sync);dark.addEventListener('change',()=>draw(0,performance.now()));
   return {set(k){if(k===kind)return;kind=k;if(w&&h){seed();draw(0,performance.now())}sync()},sync};
 })();
+
+/* ---------- hymne ---------- */
+{
+  const a=$('hymnAud'),ico=$('hymnIco'),PLAY='M8 5v14l11-7z',PAUSE='M7 5h4v14H7zM13 5h4v14h-4z';
+  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  let saved=false;
+  try{caches.open('avz-media').then(c=>c.match('hymne.mp3')).then(r=>r&&r.blob()).then(b=>{if(b&&b.size&&a.paused&&!a.currentTime){a.src=URL.createObjectURL(b);saved=true}}).catch(()=>{})}catch(e){}
+  $('hymnBtn').addEventListener('click',()=>{if(a.paused)a.play().catch(()=>{$('hymnTime').textContent='Réseau ?'});else a.pause()});
+  a.addEventListener('play',()=>{ico.setAttribute('d',PAUSE);$('hymnBtn').setAttribute('aria-label','Mettre l’hymne en pause')});
+  a.addEventListener('pause',()=>{ico.setAttribute('d',PLAY);$('hymnBtn').setAttribute('aria-label','Écouter l’hymne de la semaine')});
+  a.addEventListener('ended',()=>{a.currentTime=0});
+  a.addEventListener('timeupdate',()=>{const d=a.duration||314;$('hymnBar').style.width=(a.currentTime/d*100)+'%';$('hymnTime').textContent=fmt(a.currentTime)+' / '+fmt(d)});
+  a.addEventListener('playing',()=>{if(saved)return;saved=true;try{fetch('hymne.mp3').then(r=>r.ok?caches.open('avz-media').then(c=>c.put('hymne.mp3',r)):null).catch(()=>{})}catch(e){}});
+  $('hymnTxt').addEventListener('click',e=>{const bar=e.currentTarget.querySelector('.hbar').getBoundingClientRect();if(a.duration)a.currentTime=Math.max(0,Math.min(1,(e.clientX-bar.left)/bar.width))*a.duration});
+}
 
 /* ---------- démarrage ---------- */
 renderDays();show(view);setDay(cur,false);renderTribu();installCard();wxStatus();
