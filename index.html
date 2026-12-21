@@ -27,6 +27,7 @@ h2{font-size:clamp(32px,6vw,44px);font-weight:700}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:8px 16px;cursor:pointer;font-weight:600}
 button.go{background:var(--red);border-color:var(--red);color:#fff}
+.wa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:10px;background:#128c7e;color:#fff;font-weight:600;text-decoration:none}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .lead{color:var(--mute);margin:6px 0 18px}.fine{font-size:13px;color:var(--mute)}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 [hidden]{display:none!important}
@@ -173,7 +174,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
     <label class="f">Dîner et courses<textarea id="p-diner" data-c="jours" data-f="diner" placeholder="Ex. raclette, courses par l'équipe du jour"></textarea></label>
     <label class="f">Notes<textarea id="p-notes" data-c="jours" data-f="notes" placeholder="Ex. récupérer les forfaits, réserver la location"></textarea></label>
   </div>
-  <div class="acts"><button type="button" class="go" id="shPlan">Partager le plan au groupe</button></div>
+  <div class="acts"><button type="button" class="go" id="shPlan">Partager le plan au groupe</button><a class="wa" href="https://chat.whatsapp.com/CURsjPDWEjBDhI0NilxEl1" target="_blank" rel="noopener">Ouvrir le groupe WhatsApp</a></div>
   <textarea class="copyBox" id="copyPlan" readonly hidden aria-label="Texte à copier"></textarea>
   <p class="fine">Enregistré sur ce téléphone. Le bouton ouvre le partage du téléphone : choisissez WhatsApp ou Messages.</p>
 </div>
@@ -258,6 +259,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.4}
     <button type="button" id="addP">Ajouter un petit adulte</button>
     <button type="button" id="addE">Ajouter un enfant</button>
     <button type="button" id="shGroupe">Partager la liste</button>
+    <a class="wa" href="https://chat.whatsapp.com/CURsjPDWEjBDhI0NilxEl1" target="_blank" rel="noopener">Ouvrir le groupe WhatsApp</a>
   </div>
   <textarea class="copyBox" id="copyGroupe" readonly hidden aria-label="Texte à copier"></textarea>
 </div>
@@ -308,7 +310,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
     <details>
       <summary>Données de l'appli</summary>
       <p class="fine">Plan, carnet, groupe et coches restent sur ce téléphone, sans compte ni serveur. Désinstaller l'appli les efface.</p>
-      <p class="fine">Version 8 du 20 décembre. Les mises à jour arrivent à l'ouverture de l'appli.</p>
+      <p class="fine">Version 9 du 21 décembre. Les mises à jour arrivent à l'ouverture de l'appli.</p>
       <div class="acts"><button type="button" id="shBackup">Envoyer une sauvegarde</button></div>
       <textarea class="copyBox" id="copyBackup" readonly hidden aria-label="Sauvegarde"></textarea>
     </details>
